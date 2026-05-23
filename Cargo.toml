@@ -1,0 +1,85 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/portshield-common",
+    "crates/portshield-core",
+    "crates/portshield-server",
+    "crates/portshield-client",
+    "crates/portshield-proxy",
+]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2021"
+rust-version = "1.77"
+license      = "Apache-2.0"
+authors      = ["Portshield Contributors"]
+repository   = "https://github.com/portshield/portshield"
+homepage     = "https://portshield.dev"
+
+[workspace.dependencies]
+# Async runtime
+tokio              = { version = "1", features = ["full"] }
+
+# Serialization
+serde              = { version = "1", features = ["derive"] }
+serde_json         = "1"
+toml               = "0.8"
+
+# Errors / logging
+anyhow             = "1"
+thiserror          = "1"
+tracing            = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# IDs / time / random
+uuid               = { version = "1", features = ["v4", "serde"] }
+chrono             = { version = "0.4", features = ["serde"] }
+rand               = "0.8"
+
+# Concurrency
+dashmap            = "5"
+
+# HTTP server / client
+axum               = "0.7"
+reqwest            = { version = "0.11", default-features = false, features = ["json", "stream", "rustls-tls"] }
+hyper              = { version = "1", features = ["full"] }
+hyper-util         = { version = "0.1", features = ["full"] }
+http-body-util     = "0.1"
+bytes              = "1"
+tower              = { version = "0.4", features = ["util"] }
+tower-http         = { version = "0.5", features = ["cors", "trace"] }
+
+# WireGuard / crypto
+boringtun          = "0.7"
+x25519-dalek       = { version = "2", features = ["static_secrets"] }
+base64             = "0.21"
+
+# Userspace TCP/IP stack (the bridge between the proxy and WireGuard
+# inner IP packets). `medium-ip` gives us layer-3-only — no Ethernet
+# framing, which is what WireGuard tunnels carry.
+smoltcp            = { version = "0.11", default-features = false, features = ["std", "log", "medium-ip", "proto-ipv4", "socket-tcp"] }
+
+# CLI
+clap               = { version = "4", features = ["derive"] }
+colored            = "2"
+indicatif          = "0.17"
+
+# Internal crates (path-based, version pinned for publishing readiness)
+portshield-common  = { path = "crates/portshield-common", version = "0.1.0" }
+portshield-core    = { path = "crates/portshield-core",   version = "0.1.0" }
+portshield-proxy   = { path = "crates/portshield-proxy",  version = "0.1.0" }
+
+[profile.release]
+opt-level     = 3
+lto           = "thin"
+codegen-units = 1
+strip         = "symbols"
+panic         = "abort"
+
+[profile.dev]
+opt-level = 0
+debug     = true
+
+[profile.test]
+opt-level = 1

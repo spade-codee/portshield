@@ -1,0 +1,30 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.swp
+*~
+
+# Local config that may contain secrets
+/config/server.toml
+/config/client.toml
+/.portshield/
+*.key
+*.pem
+
+# Coverage / profiling
+/coverage/
+*.profraw
+*.profdata
+
+# Logs
+*.log
+
+# Docker volumes
+/portshield-keys/

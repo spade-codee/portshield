@@ -1,0 +1,53 @@
+# Portshield server — single-service compose for VPS deployment.
+#
+# This file is what `install.sh` runs. Operators can also use it
+# directly:
+#
+#     docker compose up -d --build
+#
+# Host networking is the right choice in production: the server needs
+# to bind WireGuard's UDP port and the public HTTP/HTTPS proxy on
+# 80/443 — going through docker-proxy's userspace forwarder would
+# break the WG endpoint that clients are configured against and would
+# add unnecessary latency on the proxy hot path.
+#
+# Linux only. macOS / Windows operators should override `network_mode`
+# and map ports explicitly (and accept that the WG `endpoint` clients
+# see will be the docker-proxy address, not the host's).
+
+services:
+  portshield-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: portshield/portshield-server:latest
+    container_name: portshield-server
+    restart: unless-stopped
+
+    # Direct host binding. See file header for rationale.
+    network_mode: host
+
+    # Operator-editable config + persisted server keypair live here.
+    # `install.sh` seeds `./config/server.toml` with a generated auth
+    # token; the WireGuard key is generated on first boot and reused
+    # across restarts.
+    volumes:
+      - ./config:/etc/portshield
+
+    environment:
+      RUST_LOG: portshield_server=info,tower_http=info
+
+    # Run as a non-root user (UID/GID 10001 baked into the image).
+    # `cap_net_bind_service` is granted to the binary at image-build
+    # time via `setcap`, so this user can still bind ports 80/443.
+    # No `cap_add:` is needed.
+    healthcheck:
+      # Cheap reachability probe against the control plane. Uses the
+      # `/api/v1/info` endpoint which is unauthenticated and returns
+      # the server's public WireGuard key + protocol version.
+      test:
+        ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /api/v1/info HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q '200'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

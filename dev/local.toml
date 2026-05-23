@@ -1,0 +1,32 @@
+# Local development config for Portshield server.
+#
+# Tuned for running `portshield-server` natively on a developer
+# laptop without root or `CAP_NET_BIND_SERVICE`:
+#
+#   - the public HTTP proxy lives on 8000 (not 80),
+#   - the public HTTPS proxy lives on 8443 (not 443),
+#   - the WG endpoint advertised to clients is 127.0.0.1,
+#   - the auth token is a known fixed string (do NOT use in production).
+#
+# Run the server like so:
+#
+#     PORTSHIELD_CONFIG=dev/local.toml \
+#     PORTSHIELD_KEY_PATH=dev/local.key \
+#     RUST_LOG=portshield_server=info,tower_http=info \
+#     ./target/release/portshield-server
+
+domain = "test.local"
+public_ip = "127.0.0.1"
+
+control_plane_port = 8080
+wg_port = 51820
+http_proxy_port  = 8000
+https_proxy_port = 8443
+
+tcp_port_range_start = 10000
+tcp_port_range_end   = 10010
+
+tunnel_timeout_secs   = 90
+max_tunnels_per_token = 5
+
+auth_tokens = ["local-dev-token"]

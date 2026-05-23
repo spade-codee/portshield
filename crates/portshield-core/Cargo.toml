@@ -1,0 +1,30 @@
+[package]
+name        = "portshield-core"
+description = "WireGuard tunnel management, key handling, and registry primitives for Portshield."
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+authors.workspace      = true
+repository.workspace   = true
+homepage.workspace     = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+portshield-common = { workspace = true }
+
+boringtun    = { workspace = true }
+x25519-dalek = { workspace = true }
+base64       = { workspace = true }
+rand         = { workspace = true }
+zeroize      = { version = "1", features = ["zeroize_derive"] }
+
+tokio        = { workspace = true }
+tracing      = { workspace = true }
+dashmap      = { workspace = true }
+chrono       = { workspace = true }
+
+anyhow       = { workspace = true }
+thiserror    = { workspace = true }

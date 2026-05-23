@@ -1,0 +1,66 @@
+# Portshield server configuration.
+#
+# `install.sh` copies this file to `config/server.toml` and patches in
+# a freshly generated bearer token under `auth_tokens` on first install.
+# Edit it afterwards as needed — restart the container to pick up
+# changes (`docker compose restart portshield-server`).
+#
+# The server reads this file from the path in the `PORTSHIELD_CONFIG`
+# environment variable, defaulting to `/etc/portshield/server.toml`. The
+# compose file bind-mounts the host's `./config/` directory there, so
+# editing `./config/server.toml` on the host is equivalent to editing
+# `/etc/portshield/server.toml` in the container.
+
+# Apex domain. Subdomains are concatenated as `{subdomain}.{domain}`,
+# which is what the HTTP proxy demuxes incoming `Host` headers against.
+# Point your DNS wildcard (`*.example.com`) at this server's public IP.
+domain = "example.com"
+
+# Public address advertised to clients in the WireGuard `endpoint`
+# field. Must be reachable from the open internet over UDP on `wg_port`.
+# Set this to the server's public IPv4 (or a DNS name that resolves
+# to it). `install.sh` tries to auto-detect this from the host's
+# default route; double-check the value it picks.
+public_ip = "127.0.0.1"
+
+# Control-plane HTTP API. Clients use this to register, heartbeat, and
+# delete tunnels. Keep this on a port your firewall lets through —
+# 8080 is unprivileged, which is convenient.
+control_plane_port = 8080
+
+# WireGuard UDP listener. Standard port is 51820; pick something else
+# if 51820 is taken or blocked at your provider.
+wg_port = 51820
+
+# Public HTTP/HTTPS proxy ports. These are the user-facing entry points
+# for `https://<subdomain>.example.com` requests. The binary is granted
+# `CAP_NET_BIND_SERVICE` in the container image so it can bind these
+# unprivileged.
+http_proxy_port  = 80
+https_proxy_port = 443
+
+# Range of public TCP ports the server may allocate for raw-TCP
+# tunnels. Each `portshield start --tcp <local>` reservation grabs one
+# port from this range and exposes it on the server's public IP. Open
+# this range in your firewall.
+tcp_port_range_start = 10000
+tcp_port_range_end   = 10999
+
+# Heartbeat timeout. A tunnel with no heartbeat for this many seconds
+# is evicted by the reaper. The CLI heartbeats every 30s, so 90s
+# tolerates two missed beats before eviction.
+tunnel_timeout_secs = 90
+
+# Per-token concurrent tunnel cap. Prevents a single token from
+# exhausting the address pool or the TCP port range.
+max_tunnels_per_token = 5
+
+# Bearer tokens authorized to register tunnels. Empty means closed —
+# the server will reject every register call with 401. `install.sh`
+# fills this in with a generated token on first install.
+auth_tokens = []
+
+# Optional TLS material for the HTTPS proxy. Leave commented out to
+# disable HTTPS (the HTTP proxy on `http_proxy_port` keeps working).
+# tls_cert_path = "/etc/portshield/fullchain.pem"
+# tls_key_path  = "/etc/portshield/privkey.pem"

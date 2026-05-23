@@ -1,0 +1,35 @@
+# Keep build context small + reproducible: never let local target dirs,
+# editor noise, or operator-specific config leak into the image.
+
+target/
+**/target/
+.git/
+.github/
+.claude/
+
+# Local config / secrets — the image gets its config via a runtime
+# bind-mount, never baked in.
+config/
+*.key
+*.pem
+.portshield/
+
+# Documentation isn't needed inside the runtime image and only inflates
+# the build context.
+*.md
+docs/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Coverage / profiling
+coverage/
+*.profraw
+*.profdata
+
+# Logs
+*.log

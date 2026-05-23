@@ -1,0 +1,31 @@
+[package]
+name        = "portshield-proxy"
+description = "HTTP reverse proxy and TCP forwarder routing public traffic to active Portshield tunnels."
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+authors.workspace      = true
+repository.workspace   = true
+homepage.workspace     = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+portshield-common = { workspace = true }
+portshield-core   = { workspace = true }
+
+tokio          = { workspace = true }
+axum           = { workspace = true }
+hyper          = { workspace = true }
+hyper-util     = { workspace = true }
+http-body-util = { workspace = true }
+bytes          = { workspace = true }
+tower          = { workspace = true }
+tracing        = { workspace = true }
+thiserror      = { workspace = true }
+serde          = { workspace = true }
+serde_json     = { workspace = true }
+dashmap        = { workspace = true }
+smoltcp        = { workspace = true }
