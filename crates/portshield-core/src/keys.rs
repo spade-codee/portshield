@@ -87,12 +87,9 @@ impl WireGuardKeypair {
     /// All intermediate buffers holding the raw scalar are zeroized
     /// before this function returns.
     pub fn from_private_base64(b64: &str) -> Result<Self, PortshieldError> {
-        let mut decoded =
-            general_purpose::STANDARD.decode(b64.trim()).map_err(|e| {
-                PortshieldError::WireGuard(format!(
-                    "invalid base64 private key: {e}"
-                ))
-            })?;
+        let mut decoded = general_purpose::STANDARD
+            .decode(b64.trim())
+            .map_err(|e| PortshieldError::WireGuard(format!("invalid base64 private key: {e}")))?;
         if decoded.len() != 32 {
             let len = decoded.len();
             decoded.zeroize();
@@ -112,14 +109,11 @@ impl WireGuardKeypair {
 
 /// Decode a base64-encoded WireGuard public key into a [`PublicKey`].
 pub fn public_from_base64(b64: &str) -> Result<PublicKey, PortshieldError> {
-    let bytes = general_purpose::STANDARD.decode(b64.trim()).map_err(|e| {
-        PortshieldError::WireGuard(format!("invalid base64 public key: {e}"))
-    })?;
+    let bytes = general_purpose::STANDARD
+        .decode(b64.trim())
+        .map_err(|e| PortshieldError::WireGuard(format!("invalid base64 public key: {e}")))?;
     let arr: [u8; 32] = bytes.as_slice().try_into().map_err(|_| {
-        PortshieldError::WireGuard(format!(
-            "public key must be 32 bytes (got {})",
-            bytes.len()
-        ))
+        PortshieldError::WireGuard(format!("public key must be 32 bytes (got {})", bytes.len()))
     })?;
     Ok(PublicKey::from(arr))
 }
@@ -138,10 +132,7 @@ mod tests {
             restored.public.as_bytes(),
             "public key must be recoverable from the private half"
         );
-        assert_eq!(
-            *original.private_base64(),
-            *restored.private_base64()
-        );
+        assert_eq!(*original.private_base64(), *restored.private_base64());
     }
 
     #[test]

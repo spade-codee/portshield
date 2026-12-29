@@ -247,10 +247,7 @@ mod tests {
                         // collide.
                         {
                             let mut held = collisions.lock().unwrap();
-                            assert!(
-                                held.insert(p),
-                                "port {p} handed out to two threads at once"
-                            );
+                            assert!(held.insert(p), "port {p} handed out to two threads at once");
                         }
                         std::thread::yield_now();
                         {

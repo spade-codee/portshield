@@ -61,10 +61,7 @@ impl RateLimiter {
     pub fn allow_at(&self, token: &str, now: Instant) -> bool {
         // `entry().or_default()` returns a guard that holds the shard
         // lock — the per-token Mutex inside is fine to lock under it.
-        let entry = self
-            .by_token
-            .entry(token.to_string())
-            .or_default();
+        let entry = self.by_token.entry(token.to_string()).or_default();
         let mut q = entry
             .value()
             .lock()

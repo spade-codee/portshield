@@ -75,11 +75,9 @@ impl ServerState {
         // this should only ever fire if the caller skipped validation —
         // crashing here surfaces that bug at boot rather than at the
         // first TCP-tunnel register.
-        let tcp_port_pool = TcpPortPool::new(
-            config.tcp_port_range_start,
-            config.tcp_port_range_end,
-        )
-        .expect("tcp port range was not validated: end < start");
+        let tcp_port_pool =
+            TcpPortPool::new(config.tcp_port_range_start, config.tcp_port_range_end)
+                .expect("tcp port range was not validated: end < start");
         Self {
             config,
             server_keys: Arc::new(server_keys),
@@ -132,7 +130,10 @@ impl std::fmt::Debug for ServerState {
             .field("config.domain", &self.config.domain)
             .field("config.control_plane_port", &self.config.control_plane_port)
             .field("config.wg_port", &self.config.wg_port)
-            .field("config.auth_tokens", &format_args!("<{} tokens>", self.config.auth_tokens.len()))
+            .field(
+                "config.auth_tokens",
+                &format_args!("<{} tokens>", self.config.auth_tokens.len()),
+            )
             .field("server_keys", &"<keypair>")
             .field("tunnels.count", &self.tunnels.count())
             .field("uptime_secs", &self.uptime_secs())

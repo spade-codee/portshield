@@ -156,13 +156,9 @@ impl WireGuardListener {
     /// Classify + dispatch a single datagram. Returns the dispatch
     /// error so the caller can log it; the listener loop itself
     /// always continues.
-    async fn handle_datagram(
-        &self,
-        src: SocketAddr,
-        datagram: &[u8],
-    ) -> Result<(), DispatchError> {
-        let parsed = Tunn::parse_incoming_packet(datagram)
-            .map_err(|_| DispatchError::Unclassifiable)?;
+    async fn handle_datagram(&self, src: SocketAddr, datagram: &[u8]) -> Result<(), DispatchError> {
+        let parsed =
+            Tunn::parse_incoming_packet(datagram).map_err(|_| DispatchError::Unclassifiable)?;
 
         let tunnel = self.route(&parsed)?;
 
@@ -199,10 +195,7 @@ impl WireGuardListener {
 
     /// Resolve the parsed packet to a registered tunnel. Pure
     /// indirection over the registry — no I/O.
-    fn route<'a>(
-        &self,
-        parsed: &Packet<'a>,
-    ) -> Result<Arc<ActiveTunnel>, DispatchError> {
+    fn route<'a>(&self, parsed: &Packet<'a>) -> Result<Arc<ActiveTunnel>, DispatchError> {
         match parsed {
             Packet::HandshakeInit(init) => {
                 // The initiator's static pubkey is encrypted with our
@@ -219,22 +212,15 @@ impl WireGuardListener {
                     .by_client_pubkey(&half.peer_static_public)
                     .ok_or(DispatchError::UnknownInitiator)
             }
-            Packet::HandshakeResponse(p) => {
-                self.lookup_by_receiver(p.receiver_idx)
-            }
-            Packet::PacketCookieReply(p) => {
-                self.lookup_by_receiver(p.receiver_idx)
-            }
+            Packet::HandshakeResponse(p) => self.lookup_by_receiver(p.receiver_idx),
+            Packet::PacketCookieReply(p) => self.lookup_by_receiver(p.receiver_idx),
             Packet::PacketData(p) => self.lookup_by_receiver(p.receiver_idx),
         }
     }
 
     /// Strip boringtun's 8-bit session counter from `receiver_idx`
     /// and look up the matching tunnel.
-    fn lookup_by_receiver(
-        &self,
-        receiver_idx: u32,
-    ) -> Result<Arc<ActiveTunnel>, DispatchError> {
+    fn lookup_by_receiver(&self, receiver_idx: u32) -> Result<Arc<ActiveTunnel>, DispatchError> {
         let wg_index = receiver_idx >> 8;
         self.registry
             .by_wg_index(wg_index)
@@ -364,9 +350,7 @@ mod tests {
 
     /// Bind a UDP socket on 127.0.0.1:0 (OS picks a free port).
     async fn bind_loopback() -> UdpSocket {
-        UdpSocket::bind("127.0.0.1:0")
-            .await
-            .expect("loopback bind")
+        UdpSocket::bind("127.0.0.1:0").await.expect("loopback bind")
     }
 
     /// Build a client-side `Tunn` keyed against the supplied server
@@ -418,11 +402,7 @@ mod tests {
         // The server should NOT reply. Wait briefly; recv_from must
         // time out.
         let mut buf = [0u8; 256];
-        let recv = tokio::time::timeout(
-            Duration::from_millis(200),
-            peer.recv_from(&mut buf),
-        )
-        .await;
+        let recv = tokio::time::timeout(Duration::from_millis(200), peer.recv_from(&mut buf)).await;
         assert!(
             recv.is_err(),
             "server replied to a handshake from an unregistered peer"
@@ -489,13 +469,11 @@ mod tests {
         // The server's handshake response should arrive on the peer
         // socket within the timeout.
         let mut recv_buf = [0u8; 256];
-        let (n, from) = tokio::time::timeout(
-            Duration::from_millis(1000),
-            peer.recv_from(&mut recv_buf),
-        )
-        .await
-        .expect("server failed to reply within deadline")
-        .expect("recv_from error");
+        let (n, from) =
+            tokio::time::timeout(Duration::from_millis(1000), peer.recv_from(&mut recv_buf))
+                .await
+                .expect("server failed to reply within deadline")
+                .expect("recv_from error");
         assert_eq!(from, listener_addr);
         assert_eq!(n, 92, "WG handshake response is 92 bytes");
 
@@ -513,9 +491,7 @@ mod tests {
         // not.
         match result {
             TunnResult::Done | TunnResult::WriteToNetwork(_) => {}
-            other => panic!(
-                "client failed to accept the server's response: {other:?}"
-            ),
+            other => panic!("client failed to accept the server's response: {other:?}"),
         }
 
         // The server should have noticed the live peer.

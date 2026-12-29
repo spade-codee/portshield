@@ -153,32 +153,26 @@ mod tests {
         let show = Cli::try_parse_from(["portshield", "config", "show"]).unwrap();
         assert!(matches!(
             show.command,
-            Command::Config { action: ConfigAction::Show }
+            Command::Config {
+                action: ConfigAction::Show
+            }
         ));
 
-        let set = Cli::try_parse_from([
-            "portshield",
-            "config",
-            "set-token",
-            "abc",
-        ])
-        .unwrap();
+        let set = Cli::try_parse_from(["portshield", "config", "set-token", "abc"]).unwrap();
         match set.command {
-            Command::Config { action: ConfigAction::SetToken { token } } => {
+            Command::Config {
+                action: ConfigAction::SetToken { token },
+            } => {
                 assert_eq!(token, "abc");
             }
             other => panic!("expected SetToken, got {other:?}"),
         }
 
-        let svr = Cli::try_parse_from([
-            "portshield",
-            "config",
-            "set-server",
-            "https://x",
-        ])
-        .unwrap();
+        let svr = Cli::try_parse_from(["portshield", "config", "set-server", "https://x"]).unwrap();
         match svr.command {
-            Command::Config { action: ConfigAction::SetServer { url } } => {
+            Command::Config {
+                action: ConfigAction::SetServer { url },
+            } => {
                 assert_eq!(url, "https://x");
             }
             other => panic!("expected SetServer, got {other:?}"),
@@ -192,13 +186,7 @@ mod tests {
             Command::Info(a) => assert!(a.server.is_none()),
             other => panic!("expected Info, got {other:?}"),
         }
-        let over = Cli::try_parse_from([
-            "portshield",
-            "info",
-            "--server",
-            "https://t",
-        ])
-        .unwrap();
+        let over = Cli::try_parse_from(["portshield", "info", "--server", "https://t"]).unwrap();
         match over.command {
             Command::Info(a) => assert_eq!(a.server.as_deref(), Some("https://t")),
             other => panic!("expected Info, got {other:?}"),

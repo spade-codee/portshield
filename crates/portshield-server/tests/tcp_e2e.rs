@@ -158,11 +158,7 @@ fn spawn_client_datapath(
     });
 }
 
-fn spawn_client_timer(
-    socket: Arc<UdpSocket>,
-    server_addr: SocketAddr,
-    tunn: Arc<Mutex<Tunn>>,
-) {
+fn spawn_client_timer(socket: Arc<UdpSocket>, server_addr: SocketAddr, tunn: Arc<Mutex<Tunn>>) {
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_millis(100));
         loop {
@@ -200,11 +196,7 @@ async fn raw_tcp_flows_through_real_wireguard_to_a_client_echo() {
 
     let (server_bridge, outbound_rx) = spawn_bridge(SERVER_VPN_IP);
 
-    outbound_router::spawn(
-        outbound_rx,
-        Arc::clone(&registry),
-        Arc::clone(&wg_socket),
-    );
+    outbound_router::spawn(outbound_rx, Arc::clone(&registry), Arc::clone(&wg_socket));
 
     let listener = WireGuardListener::new(
         Arc::clone(&wg_socket),

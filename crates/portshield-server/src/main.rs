@@ -61,8 +61,8 @@ async fn main() -> anyhow::Result<()> {
         .with_context(|| format!("loading config from {}", config_path.display()))?;
 
     // Step 3: server keypair (load or generate).
-    let key_path = std::env::var("PORTSHIELD_KEY_PATH")
-        .unwrap_or_else(|_| DEFAULT_KEY_PATH.to_string());
+    let key_path =
+        std::env::var("PORTSHIELD_KEY_PATH").unwrap_or_else(|_| DEFAULT_KEY_PATH.to_string());
     tracing::info!(path = %key_path, "Loading server keypair");
     let keys = load_or_create_server_keys(&key_path)
         .with_context(|| format!("loading server key from {key_path}"))?;

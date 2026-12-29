@@ -84,9 +84,8 @@ mod tests {
         let mut rng = thread_rng();
         for _ in 0..100 {
             let s = random_subdomain(&mut rng);
-            validate_subdomain(&s).unwrap_or_else(|e| {
-                panic!("generated subdomain {s} failed validation: {e}")
-            });
+            validate_subdomain(&s)
+                .unwrap_or_else(|e| panic!("generated subdomain {s} failed validation: {e}"));
         }
     }
 

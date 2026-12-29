@@ -38,9 +38,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 
 use portshield_common::config::ServerConfig;
-use portshield_common::protocol::{
-    ApiError, HeartbeatRequest, RegisterRequest, TunnelType,
-};
+use portshield_common::protocol::{ApiError, HeartbeatRequest, RegisterRequest, TunnelType};
 use portshield_core::{public_from_base64, WireGuardKeypair};
 use portshield_proxy::{
     http::{router as proxy_router, HttpProxyConfig, HttpProxyState},
@@ -298,12 +296,9 @@ async fn spawn_client_side(
     portshield::datapath::Datapath,
     portshield::forwarder::LocalForwarderShutdown,
 ) {
-    let server_addr: SocketAddr =
-        resp.server_endpoint.parse().expect("parse server endpoint");
-    let server_pub = public_from_base64(&resp.server_public_key)
-        .expect("decode server public key");
-    let client_vpn_ip: Ipv4Addr =
-        resp.client_vpn_ip.parse().expect("parse client VPN IP");
+    let server_addr: SocketAddr = resp.server_endpoint.parse().expect("parse server endpoint");
+    let server_pub = public_from_base64(&resp.server_public_key).expect("decode server public key");
+    let client_vpn_ip: Ipv4Addr = resp.client_vpn_ip.parse().expect("parse client VPN IP");
 
     let (bridge, bridge_out) = spawn_bridge(client_vpn_ip);
     let datapath = portshield::datapath::spawn(
@@ -360,19 +355,14 @@ async fn http_request_round_trips_through_cli_lib_to_local_app() {
         .await
         .expect("connect to proxy");
     let host = format!("myapp.{APEX}");
-    let request = format!(
-        "GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
-    );
+    let request = format!("GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
     conn.write_all(request.as_bytes()).await.expect("send req");
 
     let body = tokio::time::timeout(Duration::from_secs(15), read_to_eof(conn))
         .await
         .expect("response within deadline");
     let s = String::from_utf8_lossy(&body);
-    assert!(
-        s.starts_with("HTTP/1.1 200"),
-        "expected 200, got: {s}"
-    );
+    assert!(s.starts_with("HTTP/1.1 200"), "expected 200, got: {s}");
     assert!(
         s.contains("hello from the tunneled app"),
         "expected echoed body, got: {s}"
@@ -422,13 +412,10 @@ async fn tcp_bytes_round_trip_through_cli_lib_to_local_app() {
     // forwarder spawned by `register_tunnel` is listening here;
     // bytes will flow through the WG tunnel to our echo origin.
     let public_addr = SocketAddr::from(([127, 0, 0, 1], srv.tcp_public_port));
-    let mut conn = tokio::time::timeout(
-        Duration::from_secs(5),
-        TcpStream::connect(public_addr),
-    )
-    .await
-    .expect("connect within deadline")
-    .expect("connect ok");
+    let mut conn = tokio::time::timeout(Duration::from_secs(5), TcpStream::connect(public_addr))
+        .await
+        .expect("connect within deadline")
+        .expect("connect ok");
     conn.write_all(b"ping").await.expect("write ping");
     // Half-close write side so the origin's "until 4 bytes" loop
     // can finish without us having to write more.
@@ -555,7 +542,10 @@ async fn info_returns_servers_wireguard_endpoint_and_pubkey() {
     let api = ApiClient::new(srv.api_url.clone(), None).unwrap();
     let info = api.info().await.expect("info ok");
     assert_eq!(info.domain, APEX);
-    assert_eq!(info.server_public_key, srv.state.server_keys.public_base64());
+    assert_eq!(
+        info.server_public_key,
+        srv.state.server_keys.public_base64()
+    );
     // `info.server_endpoint` carries what the server's config knows
     // about its public WG socket. In this test boot we set
     // `public_ip = 127.0.0.1` and `wg_port = 0`; the server reports
@@ -570,10 +560,7 @@ async fn info_returns_servers_wireguard_endpoint_and_pubkey() {
     );
     // Suppress the otherwise-unused-fields lint by touching the
     // remaining ones; their presence is part of the contract.
-    assert_eq!(
-        info.protocol_version,
-        portshield_common::PROTOCOL_VERSION
-    );
+    assert_eq!(info.protocol_version, portshield_common::PROTOCOL_VERSION);
     assert!(!info.version.is_empty());
 
     // Confirm the ApiError type really is the one carried in

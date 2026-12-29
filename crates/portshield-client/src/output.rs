@@ -13,33 +13,18 @@ use colored::Colorize;
 /// Print the post-registration banner the user sees after a successful
 /// `portshield start`. The format is intentionally compact — one line
 /// per piece of information, headers aligned for scannability.
-pub fn print_tunnel_ready(
-    public_url: &str,
-    forwarding_to_local_port: u16,
-    server_endpoint: &str,
-) {
+pub fn print_tunnel_ready(public_url: &str, forwarding_to_local_port: u16, server_endpoint: &str) {
     println!();
     println!("{}", "  Tunnel ready".green().bold());
-    println!(
-        "  {}    {}",
-        "Public URL".dimmed(),
-        public_url.bold(),
-    );
+    println!("  {}    {}", "Public URL".dimmed(), public_url.bold(),);
     println!(
         "  {}      127.0.0.1:{}",
         "Forwards to".dimmed(),
         forwarding_to_local_port,
     );
-    println!(
-        "  {}   {}",
-        "WG endpoint".dimmed(),
-        server_endpoint,
-    );
+    println!("  {}   {}", "WG endpoint".dimmed(), server_endpoint,);
     println!();
-    println!(
-        "  {}",
-        "Press Ctrl-C to close the tunnel.".dimmed(),
-    );
+    println!("  {}", "Press Ctrl-C to close the tunnel.".dimmed(),);
 }
 
 /// Print the goodbye line after a clean shutdown.

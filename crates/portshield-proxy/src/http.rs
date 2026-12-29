@@ -100,10 +100,7 @@ pub fn router(state: Arc<HttpProxyState>) -> Router {
 
 // ─── Handler ──────────────────────────────────────────────────────────
 
-async fn handle(
-    State(state): State<Arc<HttpProxyState>>,
-    req: Request<Body>,
-) -> Response<Body> {
+async fn handle(State(state): State<Arc<HttpProxyState>>, req: Request<Body>) -> Response<Body> {
     match proxy(&state, req).await {
         Ok(resp) => resp,
         Err(e) => e.into_response(),
@@ -163,13 +160,10 @@ async fn proxy(
     //    streaming). Map the incoming response body back into an
     //    axum body so the surrounding stack sees one consistent
     //    type.
-    let resp = tokio::time::timeout(
-        state.config.request_timeout,
-        sender.send_request(req),
-    )
-    .await
-    .map_err(|_| ProxyError::RequestTimeout)?
-    .map_err(|e| ProxyError::Upstream(format!("send_request: {e}")))?;
+    let resp = tokio::time::timeout(state.config.request_timeout, sender.send_request(req))
+        .await
+        .map_err(|_| ProxyError::RequestTimeout)?
+        .map_err(|e| ProxyError::Upstream(format!("send_request: {e}")))?;
 
     Ok(resp.map(Body::new))
 }
@@ -278,11 +272,7 @@ impl ProxyError {
             ),
             ProxyError::BadGateway(e) => {
                 tracing::debug!(error = %e, "upstream transport error");
-                (
-                    StatusCode::BAD_GATEWAY,
-                    "BAD_GATEWAY",
-                    e.to_string(),
-                )
+                (StatusCode::BAD_GATEWAY, "BAD_GATEWAY", e.to_string())
             }
             ProxyError::Upstream(msg) => {
                 tracing::debug!(error = %msg, "upstream protocol error");
@@ -296,8 +286,7 @@ impl ProxyError {
 
         let body = ApiError::new(code, message, None);
         let json = serde_json::to_vec(&body).unwrap_or_else(|_| {
-            br#"{"code":"INTERNAL","message":"serialization failure","hint":null}"#
-                .to_vec()
+            br#"{"code":"INTERNAL","message":"serialization failure","hint":null}"#.to_vec()
         });
         Response::builder()
             .status(status)
@@ -363,11 +352,7 @@ mod tests {
     /// terminates when the peer closes its half of the duplex.
     fn spawn_upstream<F, Fut>(server_io: DuplexStream, handler: F)
     where
-        F: Fn(Request<hyper::body::Incoming>) -> Fut
-            + Send
-            + Sync
-            + Clone
-            + 'static,
+        F: Fn(Request<hyper::body::Incoming>) -> Fut + Send + Sync + Clone + 'static,
         Fut: std::future::Future<Output = Response<Full<Bytes>>> + Send + 'static,
     {
         tokio::spawn(async move {
@@ -440,10 +425,7 @@ mod tests {
     async fn host_header_subdomain_not_registered_returns_404() {
         let state = make_state(Arc::new(MockTransport::hang_forever()));
         let app = router(state);
-        let resp = app
-            .oneshot(req(&format!("ghost.{APEX}")))
-            .await
-            .unwrap();
+        let resp = app.oneshot(req(&format!("ghost.{APEX}"))).await.unwrap();
         let (status, code) = parse_body_code(resp).await;
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert_eq!(code, "TUNNEL_NOT_FOUND");
@@ -451,19 +433,14 @@ mod tests {
 
     #[tokio::test]
     async fn connect_refused_returns_502() {
-        let transport = MockTransport::always_err(|| {
-            TransportError::ConnectionRefused {
-                vpn_ip: Ipv4Addr::new(10, 0, 0, 7),
-                port: 3000,
-            }
+        let transport = MockTransport::always_err(|| TransportError::ConnectionRefused {
+            vpn_ip: Ipv4Addr::new(10, 0, 0, 7),
+            port: 3000,
         });
         let state = make_state(Arc::new(transport));
         register_tunnel(&state, "app", 7, 3000);
         let app = router(state);
-        let resp = app
-            .oneshot(req(&format!("app.{APEX}")))
-            .await
-            .unwrap();
+        let resp = app.oneshot(req(&format!("app.{APEX}"))).await.unwrap();
         let (status, code) = parse_body_code(resp).await;
         assert_eq!(status, StatusCode::BAD_GATEWAY);
         assert_eq!(code, "BAD_GATEWAY");
@@ -475,10 +452,7 @@ mod tests {
         let state = make_state(Arc::new(transport));
         register_tunnel(&state, "app", 7, 3000);
         let app = router(state);
-        let resp = app
-            .oneshot(req(&format!("app.{APEX}")))
-            .await
-            .unwrap();
+        let resp = app.oneshot(req(&format!("app.{APEX}"))).await.unwrap();
         let (status, code) = parse_body_code(resp).await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
         assert_eq!(code, "DATA_PLANE_UNREADY");
@@ -489,10 +463,7 @@ mod tests {
         let state = make_state(Arc::new(MockTransport::hang_forever()));
         register_tunnel(&state, "app", 7, 3000);
         let app = router(state);
-        let resp = app
-            .oneshot(req(&format!("app.{APEX}")))
-            .await
-            .unwrap();
+        let resp = app.oneshot(req(&format!("app.{APEX}"))).await.unwrap();
         let (status, code) = parse_body_code(resp).await;
         assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
         assert_eq!(code, "CONNECT_TIMEOUT");
@@ -513,10 +484,7 @@ mod tests {
         let state = make_state(Arc::new(transport));
         register_tunnel(&state, "app", 7, 3000);
         let app = router(state);
-        let resp = app
-            .oneshot(req(&format!("app.{APEX}")))
-            .await
-            .unwrap();
+        let resp = app.oneshot(req(&format!("app.{APEX}"))).await.unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
         let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
         assert_eq!(&bytes[..], b"hello from upstream");
@@ -573,10 +541,7 @@ mod tests {
         let state = make_state(Arc::new(transport));
         register_tunnel(&state, "app", 7, 3000);
         let app = router(state);
-        let resp = app
-            .oneshot(req(&format!("app.{APEX}")))
-            .await
-            .unwrap();
+        let resp = app.oneshot(req(&format!("app.{APEX}"))).await.unwrap();
         assert_eq!(resp.status(), StatusCode::IM_A_TEAPOT);
     }
 

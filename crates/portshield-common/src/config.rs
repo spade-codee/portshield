@@ -77,16 +77,10 @@ impl ServerConfig {
     pub fn load_from_path(path: impl AsRef<Path>) -> Result<Self, PortshieldError> {
         let path = path.as_ref();
         let contents = std::fs::read_to_string(path).map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to read {}: {e}",
-                path.display()
-            ))
+            PortshieldError::Config(format!("failed to read {}: {e}", path.display()))
         })?;
         toml::from_str(&contents).map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to parse {}: {e}",
-                path.display()
-            ))
+            PortshieldError::Config(format!("failed to parse {}: {e}", path.display()))
         })
     }
 
@@ -95,9 +89,7 @@ impl ServerConfig {
     /// violation found.
     pub fn validate(&self) -> Result<(), PortshieldError> {
         if self.domain.is_empty() {
-            return Err(PortshieldError::Config(
-                "domain must not be empty".into(),
-            ));
+            return Err(PortshieldError::Config("domain must not be empty".into()));
         }
         if self.tcp_port_range_end < self.tcp_port_range_start {
             return Err(PortshieldError::Config(
@@ -149,16 +141,10 @@ impl ClientConfig {
             return Ok(Self::default());
         }
         let contents = std::fs::read_to_string(path).map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to read {}: {e}",
-                path.display()
-            ))
+            PortshieldError::Config(format!("failed to read {}: {e}", path.display()))
         })?;
         toml::from_str(&contents).map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to parse {}: {e}",
-                path.display()
-            ))
+            PortshieldError::Config(format!("failed to parse {}: {e}", path.display()))
         })
     }
 
@@ -168,20 +154,13 @@ impl ClientConfig {
         let path = path.as_ref();
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| {
-                PortshieldError::Config(format!(
-                    "failed to create {}: {e}",
-                    parent.display()
-                ))
+                PortshieldError::Config(format!("failed to create {}: {e}", parent.display()))
             })?;
         }
-        let toml = toml::to_string_pretty(self).map_err(|e| {
-            PortshieldError::Config(format!("failed to serialize config: {e}"))
-        })?;
+        let toml = toml::to_string_pretty(self)
+            .map_err(|e| PortshieldError::Config(format!("failed to serialize config: {e}")))?;
         std::fs::write(path, toml).map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to write {}: {e}",
-                path.display()
-            ))
+            PortshieldError::Config(format!("failed to write {}: {e}", path.display()))
         })
     }
 }
@@ -250,8 +229,8 @@ mod tests {
             .join("..")
             .join("deploy")
             .join("server.toml.example");
-        let cfg = ServerConfig::load_from_path(&path)
-            .expect("deploy/server.toml.example must parse");
+        let cfg =
+            ServerConfig::load_from_path(&path).expect("deploy/server.toml.example must parse");
         cfg.validate()
             .expect("deploy/server.toml.example must satisfy validate()");
     }

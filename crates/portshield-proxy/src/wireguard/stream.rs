@@ -201,10 +201,7 @@ mod tests {
         let (from_user_tx, _from_user_rx) = mpsc::channel(4);
         let mut stream = SocketStream::new(to_user_rx, from_user_tx);
 
-        to_user_tx
-            .send(Bytes::from_static(b"final"))
-            .await
-            .unwrap();
+        to_user_tx.send(Bytes::from_static(b"final")).await.unwrap();
         drop(to_user_tx);
 
         let mut buf = Vec::new();

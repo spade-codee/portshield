@@ -75,7 +75,6 @@ impl BridgeDevice {
         self.rx.push_back(pkt);
         true
     }
-
 }
 
 impl Device for BridgeDevice {

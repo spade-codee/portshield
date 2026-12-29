@@ -66,16 +66,10 @@ pub fn load_or_create_server_keys(
 
 /// Persist a keypair to disk in base64 form. Internal — called by
 /// [`load_or_create_server_keys`].
-fn persist_server_keys(
-    kp: &WireGuardKeypair,
-    path: &Path,
-) -> Result<(), PortshieldError> {
+fn persist_server_keys(kp: &WireGuardKeypair, path: &Path) -> Result<(), PortshieldError> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to create {}: {e}",
-                parent.display()
-            ))
+            PortshieldError::Config(format!("failed to create {}: {e}", parent.display()))
         })?;
     }
     let b64 = kp.private_base64();
@@ -98,22 +92,17 @@ fn write_secret(path: &Path, bytes: &[u8]) -> Result<(), PortshieldError> {
         .mode(0o600)
         .open(path)
         .map_err(|e| {
-            PortshieldError::Config(format!(
-                "failed to create {}: {e}",
-                path.display()
-            ))
+            PortshieldError::Config(format!("failed to create {}: {e}", path.display()))
         })?;
-    f.write_all(bytes).map_err(|e| {
-        PortshieldError::Config(format!("failed to write {}: {e}", path.display()))
-    })?;
+    f.write_all(bytes)
+        .map_err(|e| PortshieldError::Config(format!("failed to write {}: {e}", path.display())))?;
     Ok(())
 }
 
 #[cfg(not(unix))]
 fn write_secret(path: &Path, bytes: &[u8]) -> Result<(), PortshieldError> {
-    std::fs::write(path, bytes).map_err(|e| {
-        PortshieldError::Config(format!("failed to write {}: {e}", path.display()))
-    })
+    std::fs::write(path, bytes)
+        .map_err(|e| PortshieldError::Config(format!("failed to write {}: {e}", path.display())))
 }
 
 #[cfg(test)]
@@ -213,7 +202,10 @@ mod tests {
         assert_eq!(raw, "not-real-base64!");
         // And the error should be about the key, not anything else.
         let s = format!("{err}");
-        assert!(s.contains("private key") || s.contains("base64"), "unexpected error: {s}");
+        assert!(
+            s.contains("private key") || s.contains("base64"),
+            "unexpected error: {s}"
+        );
         fs::remove_dir_all(&dir).ok();
     }
 }

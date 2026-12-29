@@ -153,10 +153,7 @@ mod tests {
         let mut seen = HashSet::new();
         for h in handles {
             for ip in h.join().unwrap() {
-                assert!(
-                    seen.insert(ip),
-                    "address {ip} handed out more than once"
-                );
+                assert!(seen.insert(ip), "address {ip} handed out more than once");
             }
         }
         assert_eq!(seen.len(), 160);

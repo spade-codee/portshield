@@ -45,9 +45,8 @@ pub type TunnelStream = Box<dyn AsyncReadWrite>;
 /// shared state can return a future that references them without
 /// cloning. `Send` is required because the proxy spawns the future
 /// onto a tokio worker.
-pub type ConnectFuture<'a> = Pin<
-    Box<dyn Future<Output = Result<TunnelStream, TransportError>> + Send + 'a>,
->;
+pub type ConnectFuture<'a> =
+    Pin<Box<dyn Future<Output = Result<TunnelStream, TransportError>> + Send + 'a>>;
 
 /// Marker trait combining the read/write/send/unpin bounds the proxy
 /// needs from a tunnel byte stream.
@@ -152,17 +151,10 @@ mod tests {
     fn transport_is_object_safe() {
         struct Stub;
         impl TunnelTransport for Stub {
-            fn connect(
-                &self,
-                _vpn_ip: Ipv4Addr,
-                _port: u16,
-            ) -> ConnectFuture<'_> {
-                Box::pin(async {
-                    Err(TransportError::Other("stub".into()))
-                })
+            fn connect(&self, _vpn_ip: Ipv4Addr, _port: u16) -> ConnectFuture<'_> {
+                Box::pin(async { Err(TransportError::Other("stub".into())) })
             }
         }
-        let _: std::sync::Arc<dyn TunnelTransport> =
-            std::sync::Arc::new(Stub);
+        let _: std::sync::Arc<dyn TunnelTransport> = std::sync::Arc::new(Stub);
     }
 }

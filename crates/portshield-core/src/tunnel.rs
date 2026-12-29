@@ -221,11 +221,7 @@ impl ActiveTunnel {
     /// The returned [`TunnResult`] borrows `dst` (not the inner
     /// `Tunn`), so the mutex guard is released before this function
     /// returns.
-    pub async fn encapsulate<'a>(
-        &self,
-        src: &[u8],
-        dst: &'a mut [u8],
-    ) -> TunnResult<'a> {
+    pub async fn encapsulate<'a>(&self, src: &[u8], dst: &'a mut [u8]) -> TunnResult<'a> {
         let mut tunn = self.wg.lock().await;
         tunn.encapsulate(src, dst)
     }
@@ -390,7 +386,8 @@ impl TunnelRegistry {
             }
             Entry::Occupied(_) => {
                 self.by_subdomain.remove(&spec.subdomain);
-                self.by_client_pubkey.remove(&tunnel.client_public_key_bytes);
+                self.by_client_pubkey
+                    .remove(&tunnel.client_public_key_bytes);
                 return Err(RegistryError::IdTaken(spec.id));
             }
         }
@@ -405,10 +402,12 @@ impl TunnelRegistry {
         {
             self.by_id.remove(&spec.id);
             self.by_subdomain.remove(&spec.subdomain);
-            self.by_client_pubkey.remove(&tunnel.client_public_key_bytes);
-            return Err(RegistryError::Wg(PortshieldError::WireGuard(
-                format!("vpn ip already in use: {}", spec.client_vpn_ip),
-            )));
+            self.by_client_pubkey
+                .remove(&tunnel.client_public_key_bytes);
+            return Err(RegistryError::Wg(PortshieldError::WireGuard(format!(
+                "vpn ip already in use: {}",
+                spec.client_vpn_ip
+            ))));
         }
 
         // 7. Finally, the wg-index index. Insertion can't fail because
@@ -423,7 +422,8 @@ impl TunnelRegistry {
                 self.by_id.remove(&spec.id);
                 self.by_subdomain.remove(&spec.subdomain);
                 self.by_ip.remove(&spec.client_vpn_ip);
-                self.by_client_pubkey.remove(&tunnel.client_public_key_bytes);
+                self.by_client_pubkey
+                    .remove(&tunnel.client_public_key_bytes);
                 return Err(RegistryError::Wg(PortshieldError::WireGuard(format!(
                     "wg_index collision: {wg_index} (this should be impossible)"
                 ))));
@@ -446,7 +446,8 @@ impl TunnelRegistry {
         self.by_subdomain.remove(&tunnel.subdomain);
         self.by_ip.remove(&tunnel.client_vpn_ip);
         self.by_wg_index.remove(&tunnel.wg_index);
-        self.by_client_pubkey.remove(&tunnel.client_public_key_bytes);
+        self.by_client_pubkey
+            .remove(&tunnel.client_public_key_bytes);
         Some(tunnel)
     }
 
@@ -657,9 +658,7 @@ mod tests {
         let reg = TunnelRegistry::new();
         let inserted = reg.register(&server, spec("by-idx", "idxsub", 20)).unwrap();
 
-        let by_idx = reg
-            .by_wg_index(inserted.wg_index)
-            .expect("wg_index lookup");
+        let by_idx = reg.by_wg_index(inserted.wg_index).expect("wg_index lookup");
         assert!(Arc::ptr_eq(&inserted, &by_idx));
 
         let by_pk = reg
@@ -711,7 +710,9 @@ mod tests {
             client_vpn_ip: Ipv4Addr::new(10, 0, 0, 51),
             local_port: 3000,
         };
-        let err = reg.register(&server, second).expect_err("must reject duplicate pubkey");
+        let err = reg
+            .register(&server, second)
+            .expect_err("must reject duplicate pubkey");
         assert!(matches!(err, RegistryError::PublicKeyTaken));
         // The failed registration must not have leaked any state.
         assert!(reg.by_id("second").is_none());
@@ -754,8 +755,7 @@ mod tests {
         // that boringtun can't encode.
         let server = WireGuardKeypair::generate();
         let reg = TunnelRegistry::new();
-        reg.next_wg_index
-            .store(MAX_WG_INDEX + 1, Ordering::Relaxed);
+        reg.next_wg_index.store(MAX_WG_INDEX + 1, Ordering::Relaxed);
         let err = reg
             .register(&server, spec("never", "never", 60))
             .expect_err("must refuse when index space exhausted");
@@ -928,8 +928,11 @@ mod tests {
         let server = WireGuardKeypair::generate();
         let reg = TunnelRegistry::new();
         for n in 0..5 {
-            reg.register(&server, spec(&format!("t{n}"), &format!("s{n}"), 20 + n as u8))
-                .unwrap();
+            reg.register(
+                &server,
+                spec(&format!("t{n}"), &format!("s{n}"), 20 + n as u8),
+            )
+            .unwrap();
         }
         let before = reg.next_wg_index.load(Ordering::Relaxed);
         for n in 0..5 {

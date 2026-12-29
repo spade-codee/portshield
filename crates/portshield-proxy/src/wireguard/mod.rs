@@ -195,13 +195,11 @@ mod tests {
         // before B's accept command is processed, and B will RST.
         tokio::time::sleep(Duration::from_millis(20)).await;
 
-        let connect_res = tokio::time::timeout(
-            Duration::from_secs(2),
-            handle_a.connect(ip_b, 3000),
-        )
-        .await
-        .expect("connect did not time out")
-        .expect("connect succeeded");
+        let connect_res =
+            tokio::time::timeout(Duration::from_secs(2), handle_a.connect(ip_b, 3000))
+                .await
+                .expect("connect did not time out")
+                .expect("connect succeeded");
         let mut a_stream = connect_res;
 
         let mut b_stream = tokio::time::timeout(Duration::from_secs(2), accept_fut)
@@ -259,7 +257,7 @@ mod tests {
         // smoltcp gave up — both are acceptable since no peer ever
         // replied. What's NOT acceptable is Ok(Ok(stream)).
         match result {
-            Err(_) => {} // timeout — expected
+            Err(_) => {}     // timeout — expected
             Ok(Err(_)) => {} // connection refused / closed — also fine
             Ok(Ok(_)) => panic!("connect to a nonexistent peer must not succeed"),
         }
@@ -331,13 +329,11 @@ mod tests {
         };
         tokio::time::sleep(Duration::from_millis(20)).await;
 
-        let mut stream = tokio::time::timeout(
-            Duration::from_secs(2),
-            transport.connect(ip_b, 3000),
-        )
-        .await
-        .expect("transport connect did not time out")
-        .expect("transport connect succeeded");
+        let mut stream =
+            tokio::time::timeout(Duration::from_secs(2), transport.connect(ip_b, 3000))
+                .await
+                .expect("transport connect did not time out")
+                .expect("transport connect succeeded");
 
         let mut peer = tokio::time::timeout(Duration::from_secs(2), accept_fut)
             .await

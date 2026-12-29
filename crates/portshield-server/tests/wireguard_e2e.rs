@@ -188,11 +188,7 @@ fn spawn_client_datapath(
 
 /// Drive `update_timers` on the client `Tunn` so deferred WG packets
 /// (rekey, keepalive) actually get flushed.
-fn spawn_client_timer(
-    socket: Arc<UdpSocket>,
-    server_addr: SocketAddr,
-    tunn: Arc<Mutex<Tunn>>,
-) {
+fn spawn_client_timer(socket: Arc<UdpSocket>, server_addr: SocketAddr, tunn: Arc<Mutex<Tunn>>) {
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_millis(100));
         loop {
@@ -234,11 +230,7 @@ async fn http_request_flows_through_real_wireguard_to_a_client_app() {
     // Server's shared bridge for its VPN address.
     let (server_bridge, outbound_rx) = spawn_bridge(SERVER_VPN_IP);
 
-    outbound_router::spawn(
-        outbound_rx,
-        Arc::clone(&registry),
-        Arc::clone(&wg_socket),
-    );
+    outbound_router::spawn(outbound_rx, Arc::clone(&registry), Arc::clone(&wg_socket));
 
     let listener = WireGuardListener::new(
         Arc::clone(&wg_socket),
@@ -337,9 +329,7 @@ async fn http_request_flows_through_real_wireguard_to_a_client_app() {
         .await
         .expect("connect to proxy");
     let host = format!("{SUBDOMAIN}.{APEX}");
-    let req = format!(
-        "GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n",
-    );
+    let req = format!("GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n",);
     conn.write_all(req.as_bytes())
         .await
         .expect("send http request");
