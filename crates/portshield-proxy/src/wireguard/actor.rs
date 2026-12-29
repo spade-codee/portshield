@@ -219,8 +219,8 @@ impl BridgeActor {
             // happens.
             let now = smoltcp_now();
             let poll_delay = self.iface.poll_delay(now, &self.sockets);
-            let wake_at = poll_delay
-                .map(|d| StdInstant::now() + StdDuration::from_micros(d.total_micros()));
+            let wake_at =
+                poll_delay.map(|d| StdInstant::now() + StdDuration::from_micros(d.total_micros()));
 
             let stop = tokio::select! {
                 biased;
@@ -275,7 +275,8 @@ impl BridgeActor {
 
                 let socket = self.sockets.get_mut::<tcp::Socket<'static>>(handle);
                 let remote = IpAddress::Ipv4(ipv4_to_smol(remote_ip));
-                if let Err(e) = socket.connect(self.iface.context(), (remote, remote_port), local_port)
+                if let Err(e) =
+                    socket.connect(self.iface.context(), (remote, remote_port), local_port)
                 {
                     // Connect setup failed before any packet went on
                     // the wire — surface immediately.
@@ -286,7 +287,8 @@ impl BridgeActor {
                     return;
                 }
 
-                let conn = self.build_conn_state(remote_ip, remote_port, PendingReply::Connect(reply));
+                let conn =
+                    self.build_conn_state(remote_ip, remote_port, PendingReply::Connect(reply));
                 self.conns.insert(handle, conn);
             }
             BridgeCmd::Accept { local_port, reply } => {
@@ -372,7 +374,9 @@ impl BridgeActor {
     /// before we sleep again).
     fn drive(&mut self) {
         loop {
-            let _ = self.iface.poll(smoltcp_now(), &mut self.device, &mut self.sockets);
+            let _ = self
+                .iface
+                .poll(smoltcp_now(), &mut self.device, &mut self.sockets);
             let pushed_tx = self.pump_conns();
             self.collect_closed_conns();
             if !pushed_tx {
@@ -434,11 +438,10 @@ impl BridgeActor {
                 let prev = std::mem::replace(&mut conn.reply, PendingReply::Done);
                 match prev {
                     PendingReply::Connect(tx) => {
-                        let _ =
-                            tx.send(Err(crate::transport::TransportError::ConnectionRefused {
-                                vpn_ip: conn.remote_ip,
-                                port: conn.remote_port,
-                            }));
+                        let _ = tx.send(Err(crate::transport::TransportError::ConnectionRefused {
+                            vpn_ip: conn.remote_ip,
+                            port: conn.remote_port,
+                        }));
                     }
                     PendingReply::Accept(tx) => {
                         let _ = tx.send(Err(AcceptError::BridgeGone));
@@ -480,8 +483,7 @@ impl BridgeActor {
                             let events = self.conn_events_tx.clone();
                             tokio::spawn(async move {
                                 if tx.reserve().await.is_ok() {
-                                    let _ =
-                                        events.send((handle, ConnEvent::Drainable)).await;
+                                    let _ = events.send((handle, ConnEvent::Drainable)).await;
                                 }
                             });
                         }

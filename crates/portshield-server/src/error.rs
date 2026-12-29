@@ -40,11 +40,7 @@ impl ApiErrorResponse {
     pub fn forbidden() -> Self {
         Self::new(
             StatusCode::FORBIDDEN,
-            ApiError::new(
-                "FORBIDDEN",
-                "This token does not own that tunnel",
-                None,
-            ),
+            ApiError::new("FORBIDDEN", "This token does not own that tunnel", None),
         )
     }
 
@@ -89,10 +85,7 @@ impl ApiErrorResponse {
 
     /// `500 Internal Server Error` — catch-all for unexpected errors.
     pub fn internal(msg: impl Into<String>) -> Self {
-        Self::new(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            ApiError::internal(msg),
-        )
+        Self::new(StatusCode::INTERNAL_SERVER_ERROR, ApiError::internal(msg))
     }
 }
 
@@ -163,7 +156,10 @@ mod tests {
         let cases = [
             (PortshieldError::AuthFailed, StatusCode::UNAUTHORIZED),
             (PortshieldError::RateLimited, StatusCode::TOO_MANY_REQUESTS),
-            (PortshieldError::PoolExhausted, StatusCode::SERVICE_UNAVAILABLE),
+            (
+                PortshieldError::PoolExhausted,
+                StatusCode::SERVICE_UNAVAILABLE,
+            ),
             (
                 PortshieldError::TunnelNotFound("x".into()),
                 StatusCode::NOT_FOUND,

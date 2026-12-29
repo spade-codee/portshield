@@ -72,15 +72,17 @@ pub async fn dispatch(cli: Cli) -> Result<()> {
 async fn cmd_start(args: StartArgs) -> Result<()> {
     let config = load_effective_config(args.token.clone(), args.server.clone())?;
     if config.auth_token.is_empty() {
-        bail!(
-            "no auth token set. Run `portshield config set-token <token>` or pass --token."
-        );
+        bail!("no auth token set. Run `portshield config set-token <token>` or pass --token.");
     }
     let api = ApiClient::new(config.server_url.clone(), Some(config.auth_token.clone()))?;
 
     // ── register ──────────────────────────────────────────────────────
     let client_keys = WireGuardKeypair::generate();
-    let tunnel_type = if args.tcp { TunnelType::Tcp } else { TunnelType::Http };
+    let tunnel_type = if args.tcp {
+        TunnelType::Tcp
+    } else {
+        TunnelType::Http
+    };
     let req = RegisterRequest {
         client_public_key: client_keys.public_base64(),
         subdomain: args.subdomain.clone().or(config.default_subdomain.clone()),

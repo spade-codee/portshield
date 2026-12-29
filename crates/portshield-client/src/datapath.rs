@@ -139,7 +139,12 @@ pub async fn spawn(
     )));
 
     let rx_task = spawn_rx(Arc::clone(&socket), Arc::clone(&tunn), bridge);
-    let tx_task = spawn_tx(Arc::clone(&socket), Arc::clone(&tunn), server_endpoint, bridge_out);
+    let tx_task = spawn_tx(
+        Arc::clone(&socket),
+        Arc::clone(&tunn),
+        server_endpoint,
+        bridge_out,
+    );
     let timer_task = spawn_timer(Arc::clone(&socket), Arc::clone(&tunn), server_endpoint);
 
     // Kick the handshake. This must happen after spawn_rx so the
@@ -147,7 +152,12 @@ pub async fn spawn(
     // ordering, that's already true here.
     kick_handshake(&socket, &tunn, server_endpoint).await?;
 
-    Ok(Datapath { tunn, rx_task, tx_task, timer_task })
+    Ok(Datapath {
+        tunn,
+        rx_task,
+        tx_task,
+        timer_task,
+    })
 }
 
 /// RX loop: `socket.recv_from` → `Tunn::decapsulate`.
@@ -352,13 +362,10 @@ mod tests {
 
         // Confirm the handshake init landed (148 bytes).
         let mut buf = vec![0u8; 256];
-        let recv = tokio::time::timeout(
-            Duration::from_secs(2),
-            server_sock.recv_from(&mut buf),
-        )
-        .await
-        .expect("handshake init within deadline")
-        .expect("recv ok");
+        let recv = tokio::time::timeout(Duration::from_secs(2), server_sock.recv_from(&mut buf))
+            .await
+            .expect("handshake init within deadline")
+            .expect("recv ok");
         assert_eq!(recv.0, 148, "expected 148-byte WG handshake init");
 
         let rx = dp.rx_task.abort_handle();

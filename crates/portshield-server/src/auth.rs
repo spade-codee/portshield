@@ -61,10 +61,7 @@ impl TokenTracker {
                 }
             }
         }
-        self.by_token
-            .entry(token)
-            .or_default()
-            .insert(tunnel_id);
+        self.by_token.entry(token).or_default().insert(tunnel_id);
     }
 
     /// `true` when `token` currently owns `tunnel_id`.

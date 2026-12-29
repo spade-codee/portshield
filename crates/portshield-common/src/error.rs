@@ -63,9 +63,7 @@ impl PortshieldError {
             PortshieldError::RateLimited => ApiError::rate_limited(),
             PortshieldError::PoolExhausted => ApiError::pool_exhausted(),
             PortshieldError::TunnelNotFound(_) => ApiError::tunnel_not_found(),
-            PortshieldError::SubdomainTaken(sub) => {
-                ApiError::subdomain_taken(sub)
-            }
+            PortshieldError::SubdomainTaken(sub) => ApiError::subdomain_taken(sub),
             PortshieldError::SubdomainInvalid(reason) => {
                 ApiError::subdomain_invalid(reason.clone())
             }

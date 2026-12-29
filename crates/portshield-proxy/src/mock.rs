@@ -25,7 +25,10 @@ use std::sync::Arc;
 use crate::transport::{ConnectFuture, TransportError, TunnelStream, TunnelTransport};
 
 type BoxedConnectFn = Arc<
-    dyn Fn(Ipv4Addr, u16) -> Pin<Box<dyn Future<Output = Result<TunnelStream, TransportError>> + Send>>
+    dyn Fn(
+            Ipv4Addr,
+            u16,
+        ) -> Pin<Box<dyn Future<Output = Result<TunnelStream, TransportError>> + Send>>
         + Send
         + Sync,
 >;
@@ -101,11 +104,9 @@ mod tests {
 
     #[tokio::test]
     async fn always_err_returns_the_supplied_error() {
-        let mock = MockTransport::always_err(|| {
-            TransportError::ConnectionRefused {
-                vpn_ip: Ipv4Addr::new(10, 0, 0, 7),
-                port: 8080,
-            }
+        let mock = MockTransport::always_err(|| TransportError::ConnectionRefused {
+            vpn_ip: Ipv4Addr::new(10, 0, 0, 7),
+            port: 8080,
         });
         // Avoid `expect_err`: `TunnelStream` (the Ok arm) doesn't
         // implement `Debug`, which `expect_err` requires.

@@ -69,9 +69,7 @@ pub async fn run(state: Arc<ServerState>, tick: Duration) {
 /// every step is built on the same DashMap operations the registry
 /// uses internally.
 pub fn evict_once(state: &ServerState) {
-    let evicted = state
-        .tunnels
-        .evict_stale(state.config.tunnel_timeout_secs);
+    let evicted = state.tunnels.evict_stale(state.config.tunnel_timeout_secs);
     if evicted.is_empty() {
         return;
     }
@@ -204,9 +202,7 @@ mod tests {
                 break;
             }
             if std::time::Instant::now() > deadline {
-                panic!(
-                    "eviction loop did not reap a stale tunnel within deadline"
-                );
+                panic!("eviction loop did not reap a stale tunnel within deadline");
             }
             tokio::time::sleep(Duration::from_millis(25)).await;
         }

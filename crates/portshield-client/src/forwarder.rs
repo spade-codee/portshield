@@ -88,10 +88,7 @@ type InflightNotify = Arc<Notify>;
 /// `127.0.0.1:<local_port>` and runs `copy_bidirectional`.
 ///
 /// Returns immediately with the shutdown guard.
-pub fn spawn_local_forwarder(
-    bridge: BridgeHandle,
-    local_port: u16,
-) -> LocalForwarderShutdown {
+pub fn spawn_local_forwarder(bridge: BridgeHandle, local_port: u16) -> LocalForwarderShutdown {
     let (shutdown_tx, shutdown_rx) = oneshot::channel();
     let accept_loop = tokio::spawn(accept_loop(bridge, local_port, shutdown_rx));
     LocalForwarderShutdown {
@@ -286,13 +283,10 @@ mod tests {
 
         stream.write_all(b"ping").await.unwrap();
         let mut buf = [0u8; 4];
-        tokio::time::timeout(
-            Duration::from_secs(5),
-            stream.read_exact(&mut buf),
-        )
-        .await
-        .expect("read within deadline")
-        .expect("read ok");
+        tokio::time::timeout(Duration::from_secs(5), stream.read_exact(&mut buf))
+            .await
+            .expect("read within deadline")
+            .expect("read ok");
         assert_eq!(&buf, b"ping");
     }
 

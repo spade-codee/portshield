@@ -175,12 +175,13 @@ impl ApiClient {
     /// an error if the token is missing or contains characters that
     /// aren't valid in an HTTP header value.
     fn auth_headers(&self) -> Result<HeaderMap, ApiClientError> {
-        let token = self.token.as_deref().ok_or_else(|| {
-            ApiClientError::UnstructuredHttp {
+        let token = self
+            .token
+            .as_deref()
+            .ok_or_else(|| ApiClientError::UnstructuredHttp {
                 status: StatusCode::UNAUTHORIZED,
                 body: "client built without an auth token".into(),
-            }
-        })?;
+            })?;
         let mut h = HeaderMap::new();
         let val = HeaderValue::from_str(&format!("Bearer {token}")).map_err(|_| {
             ApiClientError::UnstructuredHttp {
@@ -214,7 +215,10 @@ async fn decode_error(resp: reqwest::Response) -> ApiClientError {
         Err(e) => return ApiClientError::Transport(e),
     };
     if let Ok(api_err) = serde_json::from_slice::<ApiError>(&body) {
-        ApiClientError::Api { status, error: api_err }
+        ApiClientError::Api {
+            status,
+            error: api_err,
+        }
     } else {
         ApiClientError::UnstructuredHttp {
             status,
@@ -251,10 +255,7 @@ mod tests {
         let app = Router::new()
             .route("/api/v1/info", get(info_handler))
             .route("/api/v1/tunnels", post(register_handler))
-            .route(
-                "/api/v1/tunnels/:id/heartbeat",
-                post(heartbeat_handler),
-            )
+            .route("/api/v1/tunnels/:id/heartbeat", post(heartbeat_handler))
             .route("/api/v1/tunnels/:id", delete(delete_handler))
             // 401-with-envelope route for the error-path test.
             .route("/api/v1/tunnels-401", post(register_401_handler))
@@ -494,9 +495,7 @@ mod tests {
 
     #[test]
     fn with_token_overrides_token() {
-        let client = ApiClient::new("http://x", None)
-            .unwrap()
-            .with_token("new");
+        let client = ApiClient::new("http://x", None).unwrap().with_token("new");
         assert_eq!(client.token.as_deref(), Some("new"));
     }
 }

@@ -56,7 +56,7 @@ a turnkey production service.
 ### Server (one command on a Linux VPS)
 
 ```sh
-git clone https://github.com/portshield/portshield
+git clone https://github.com/spade-codee/portshield
 cd portshield
 sudo ./install.sh
 ```
@@ -246,7 +246,7 @@ install.sh             idempotent VPS installer
   cert).
 - A web UI for the control plane (read-only at first: registered
   tunnels, token usage, recent connects).
-- Prebuilt container images on `ghcr.io/portshield/portshield-server`
+- Prebuilt container images on `ghcr.io/spade-codee/portshield-server`
   so the install script can pull rather than build.
 - Multi-region: a single control plane fronting multiple regional
   edge servers, with the proxy node selected by latency.

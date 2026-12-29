@@ -210,8 +210,19 @@ impl fmt::Display for SubdomainError {
 impl std::error::Error for SubdomainError {}
 
 const RESERVED_SUBDOMAINS: &[&str] = &[
-    "www", "api", "admin", "portshield", "status", "dashboard", "docs",
-    "blog", "mail", "ns", "ns1", "ns2", "mx",
+    "www",
+    "api",
+    "admin",
+    "portshield",
+    "status",
+    "dashboard",
+    "docs",
+    "blog",
+    "mail",
+    "ns",
+    "ns1",
+    "ns2",
+    "mx",
 ];
 
 /// Validate a subdomain candidate against the rules Portshield enforces
@@ -264,11 +275,7 @@ pub struct ApiError {
 impl ApiError {
     /// Construct a new `ApiError`. Prefer the named constructors below
     /// for any error that already has a stable code.
-    pub fn new(
-        code: impl Into<String>,
-        message: impl Into<String>,
-        hint: Option<String>,
-    ) -> Self {
+    pub fn new(code: impl Into<String>, message: impl Into<String>, hint: Option<String>) -> Self {
         Self {
             code: code.into(),
             message: message.into(),
@@ -325,9 +332,7 @@ impl ApiError {
         Self {
             code: "RATE_LIMITED".into(),
             message: "Too many tunnel registrations".into(),
-            hint: Some(
-                "Free tier: 3 tunnels/hour. Upgrade at portshield.dev".into(),
-            ),
+            hint: Some("Free tier: 3 tunnels/hour. Upgrade at portshield.dev".into()),
         }
     }
 
@@ -386,8 +391,7 @@ mod tests {
     #[test]
     fn register_request_round_trip() {
         let req = RegisterRequest {
-            client_public_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
-                .to_string(),
+            client_public_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=".to_string(),
             subdomain: Some("myapp".into()),
             tunnel_type: TunnelType::Http,
             local_port: 3000,
@@ -405,8 +409,7 @@ mod tests {
             tunnel_id: "abc".into(),
             subdomain: "myapp".into(),
             public_url: "https://myapp.portshield.dev".into(),
-            server_public_key: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
-                .into(),
+            server_public_key: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=".into(),
             server_endpoint: "1.2.3.4:51820".into(),
             client_vpn_ip: "10.0.0.5".into(),
             server_vpn_ip: "10.0.0.1".into(),
@@ -423,8 +426,7 @@ mod tests {
             tunnel_id: "abc".into(),
             subdomain: "myapp".into(),
             public_url: "tcp://1.2.3.4:10042".into(),
-            server_public_key: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
-                .into(),
+            server_public_key: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=".into(),
             server_endpoint: "1.2.3.4:51820".into(),
             client_vpn_ip: "10.0.0.5".into(),
             server_vpn_ip: "10.0.0.1".into(),
@@ -445,8 +447,7 @@ mod tests {
             tunnel_id: "abc".into(),
             subdomain: "myapp".into(),
             public_url: "https://myapp.portshield.dev".into(),
-            server_public_key: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
-                .into(),
+            server_public_key: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=".into(),
             server_endpoint: "1.2.3.4:51820".into(),
             client_vpn_ip: "10.0.0.5".into(),
             server_vpn_ip: "10.0.0.1".into(),
@@ -462,10 +463,7 @@ mod tests {
     #[test]
     fn validate_subdomain_accepts_valid() {
         for s in ["myapp", "abc", "a-b", "test123", "n".repeat(32).as_str()] {
-            assert!(
-                validate_subdomain(s).is_ok(),
-                "expected `{s}` to validate"
-            );
+            assert!(validate_subdomain(s).is_ok(), "expected `{s}` to validate");
         }
     }
 
@@ -506,10 +504,7 @@ mod tests {
         assert_eq!(ApiError::tunnel_not_found().code, "TUNNEL_NOT_FOUND");
         assert_eq!(ApiError::rate_limited().code, "RATE_LIMITED");
         assert_eq!(ApiError::pool_exhausted().code, "POOL_EXHAUSTED");
-        assert_eq!(
-            ApiError::subdomain_taken("foo").code,
-            "SUBDOMAIN_TAKEN"
-        );
+        assert_eq!(ApiError::subdomain_taken("foo").code, "SUBDOMAIN_TAKEN");
         assert_eq!(
             ApiError::subdomain_invalid(SubdomainError::TooShort).code,
             "SUBDOMAIN_INVALID"

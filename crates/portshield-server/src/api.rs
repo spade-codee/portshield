@@ -30,8 +30,8 @@ use axum::Router;
 use uuid::Uuid;
 
 use portshield_common::protocol::{
-    validate_subdomain, HealthResponse, HeartbeatRequest, HeartbeatResponse,
-    RegisterRequest, RegisterResponse, ServerInfo, TunnelType,
+    validate_subdomain, HealthResponse, HeartbeatRequest, HeartbeatResponse, RegisterRequest,
+    RegisterResponse, ServerInfo, TunnelType,
 };
 use portshield_common::{PROTOCOL_VERSION, SERVER_VPN_IP};
 use portshield_core::{RegistryError, TunnelSpec};
@@ -123,8 +123,7 @@ async fn register_tunnel(
     // 4. Resolve the subdomain — caller's choice or server-generated.
     let subdomain = match req.subdomain.as_deref() {
         Some(s) => {
-            validate_subdomain(s)
-                .map_err(ApiErrorResponse::subdomain_invalid)?;
+            validate_subdomain(s).map_err(ApiErrorResponse::subdomain_invalid)?;
             if state.tunnels.subdomain_exists(s) {
                 return Err(ApiErrorResponse::subdomain_taken(s));
             }
@@ -157,9 +156,7 @@ async fn register_tunnel(
         .tunnels
         .register(&state.server_keys, spec)
         .map_err(|e| match e {
-            RegistryError::SubdomainTaken(s) => {
-                ApiErrorResponse::subdomain_taken(&s)
-            }
+            RegistryError::SubdomainTaken(s) => ApiErrorResponse::subdomain_taken(&s),
             RegistryError::IdTaken(_) => {
                 // UUID collision — astronomically unlikely. If it does
                 // happen, surface as a transient internal error.
@@ -186,7 +183,9 @@ async fn register_tunnel(
     //    public proxy can dial it via `WireGuardTransport`. Skipped
     //    when no bridge is configured (control-plane-only test mode).
     if let Some(bridge) = &state.bridge {
-        state.transport.register_bridge(client_vpn_ip, bridge.clone());
+        state
+            .transport
+            .register_bridge(client_vpn_ip, bridge.clone());
     }
 
     // 8. For raw TCP tunnels, allocate a public port and spawn a
@@ -231,10 +230,7 @@ async fn register_tunnel(
         subdomain: subdomain.clone(),
         public_url,
         server_public_key: state.server_keys.public_base64(),
-        server_endpoint: format!(
-            "{}:{}",
-            state.config.public_ip, state.config.wg_port
-        ),
+        server_endpoint: format!("{}:{}", state.config.public_ip, state.config.wg_port),
         client_vpn_ip: client_vpn_ip.to_string(),
         server_vpn_ip: SERVER_VPN_IP.to_string(),
         public_port,
@@ -285,7 +281,9 @@ async fn spawn_tcp_forwarder(
         client_vpn_ip,
         local_port,
     );
-    state.tcp_forwarders.insert(tunnel_id.to_string(), (handle, port));
+    state
+        .tcp_forwarders
+        .insert(tunnel_id.to_string(), (handle, port));
     tracing::info!(
         tunnel_id,
         %client_vpn_ip,
@@ -371,10 +369,7 @@ async fn info(State(state): State<Arc<ServerState>>) -> Json<ServerInfo> {
     Json(ServerInfo {
         domain: state.config.domain.clone(),
         server_public_key: state.server_keys.public_base64(),
-        server_endpoint: format!(
-            "{}:{}",
-            state.config.public_ip, state.config.wg_port
-        ),
+        server_endpoint: format!("{}:{}", state.config.public_ip, state.config.wg_port),
         protocol_version: PROTOCOL_VERSION,
         version: SERVER_VERSION.into(),
     })
@@ -461,7 +456,12 @@ mod tests {
         let state = Arc::new(ServerState::for_test(vec!["t".into()]));
         let app = router(state);
         let resp = app
-            .oneshot(Request::builder().uri("/api/v1/health").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
@@ -476,7 +476,12 @@ mod tests {
         let expected_pub = state.server_keys.public_base64();
         let app = router(state);
         let resp = app
-            .oneshot(Request::builder().uri("/api/v1/info").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/info")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
@@ -610,11 +615,7 @@ mod tests {
                 .oneshot(json_request(
                     "POST",
                     "/api/v1/tunnels",
-                    make_register_body(
-                        "s",
-                        Some(&format!("burn{n}")),
-                        &fresh_client_pub(),
-                    ),
+                    make_register_body("s", Some(&format!("burn{n}")), &fresh_client_pub()),
                 ))
                 .await
                 .unwrap();

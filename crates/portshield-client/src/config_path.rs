@@ -25,9 +25,7 @@ pub fn resolve() -> Result<PathBuf> {
         return Ok(PathBuf::from(p));
     }
     let home = home_dir().ok_or_else(|| {
-        anyhow!(
-            "could not locate home directory (set HOME, USERPROFILE, or PORTSHIELD_CONFIG)"
-        )
+        anyhow!("could not locate home directory (set HOME, USERPROFILE, or PORTSHIELD_CONFIG)")
     })?;
     Ok(home.join(".portshield").join("config.toml"))
 }

@@ -244,13 +244,10 @@ mod tests {
         conn.write_all(b"hello").await.expect("public write");
 
         let mut got = [0u8; 9];
-        tokio::time::timeout(
-            Duration::from_secs(2),
-            conn.read_exact(&mut got),
-        )
-        .await
-        .expect("read deadline")
-        .expect("read ok");
+        tokio::time::timeout(Duration::from_secs(2), conn.read_exact(&mut got))
+            .await
+            .expect("read deadline")
+            .expect("read ok");
         assert_eq!(&got, b"ack:hello");
     }
 
@@ -279,14 +276,11 @@ mod tests {
         // dead" signals — what matters is that the read returns
         // promptly rather than hanging.
         let mut buf = [0u8; 16];
-        let res = tokio::time::timeout(
-            Duration::from_secs(2),
-            conn.read(&mut buf),
-        )
-        .await
-        .expect("read deadline");
+        let res = tokio::time::timeout(Duration::from_secs(2), conn.read(&mut buf))
+            .await
+            .expect("read deadline");
         match res {
-            Ok(0) => {}  // clean EOF
+            Ok(0) => {} // clean EOF
             Ok(n) => panic!("expected EOF/RST, got {n} bytes: {:?}", &buf[..n]),
             Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => {}
             Err(e) => panic!("unexpected read error: {e}"),
@@ -334,12 +328,7 @@ mod tests {
         let (listener, addr) = bind_loopback().await;
         let transport = Arc::new(MockTransport::hang_forever());
         {
-            let _shutdown = spawn(
-                listener,
-                transport,
-                Ipv4Addr::new(10, 0, 0, 5),
-                3000,
-            );
+            let _shutdown = spawn(listener, transport, Ipv4Addr::new(10, 0, 0, 5), 3000);
             // Scope ends → handle dropped → shutdown fires.
         }
         // The accept loop is async, so give it a moment to actually
@@ -389,13 +378,10 @@ mod tests {
         // The in-flight copy must complete and the late bytes must
         // land on the public side.
         let mut got = [0u8; 4];
-        tokio::time::timeout(
-            Duration::from_secs(2),
-            conn.read_exact(&mut got),
-        )
-        .await
-        .expect("read deadline")
-        .expect("read ok");
+        tokio::time::timeout(Duration::from_secs(2), conn.read_exact(&mut got))
+            .await
+            .expect("read deadline")
+            .expect("read ok");
         assert_eq!(&got, b"late");
     }
 }

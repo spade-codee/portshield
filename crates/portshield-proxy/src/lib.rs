@@ -31,7 +31,5 @@ pub mod wireguard;
 pub use http::{HttpProxyConfig, HttpProxyState};
 pub use mock::MockTransport;
 pub use tcp::{spawn as spawn_tcp_forwarder, ForwarderShutdown};
-pub use transport::{
-    AsyncReadWrite, ConnectFuture, TransportError, TunnelStream, TunnelTransport,
-};
+pub use transport::{AsyncReadWrite, ConnectFuture, TransportError, TunnelStream, TunnelTransport};
 pub use wireguard::{spawn_bridge, AcceptError, BridgeHandle, SocketStream, WireGuardTransport};
