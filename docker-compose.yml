@@ -20,7 +20,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: portshield/portshield-server:latest
+    image: portshield-server:local
     container_name: portshield-server
     restart: unless-stopped
 
